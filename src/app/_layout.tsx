@@ -1,18 +1,58 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { theme } from "@/constants/theme";
+import { router, Stack } from "expo-router";
+import { Pressable, StyleSheet, Text } from "react-native";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <Stack
+      screenOptions={{
+        headerTransparent: false,
+        headerStyle: { backgroundColor: theme.colors.background },
+        headerTintColor: theme.colors.primary,
+        headerShadowVisible: false,
+      }}
+    >
+      <Stack.Screen
+        name="index"
+        options={{
+          title: "CampusChef",
+          headerRight: () => (
+            <Pressable
+              onPress={() => router.push("/new")}
+              hitSlop={8}
+              style={({ pressed }) => [
+                styles.addBtn,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={styles.addText}>+ Thêm</Text>
+            </Pressable>
+          ),
+        }}
+      />
+      <Stack.Screen
+        name="recipe/[id]"
+        options={{ title: "Chi tiết công thức", headerBackTitle: "Công thức" }}
+      />
+      <Stack.Screen
+        name="new"
+        options={{ title: "Thêm công thức", headerBackTitle: "Quay lại" }}
+      />
+    </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  addBtn: {
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: 6,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.primarySoft,
+  },
+  pressed: { opacity: 0.65 },
+  addText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: theme.colors.primary,
+  },
+});
